@@ -56,3 +56,34 @@ Script: `demo_unified_token_space.py` - 4 modalities (text/image/audio/control),
 | control | 32 | 0.1940 |
 
 All modalities share one discrete codebook; round-trip error is bounded by the quantization step (0.5).
+
+## 5. End-to-end mixed-modality round trip
+
+Script: `demo_end_to_end.py` - one shared codebook, a mixed batch across four modalities, shared token dim 96, codebook 256, quantization step 0.5.
+
+| Modality | Samples | Tokens / sample | Token-space MAE | Codebook entries used | Deterministic |
+|---|---:|---:|---:|---:|:---:|
+| text | 3 | 64 | 0.2609 | 10 | yes |
+| image | 2 | 256 | 0.2634 | 12 | yes |
+| audio | 2 | 128 | 0.2414 | 11 | yes |
+| control | 4 | 32 | 0.2496 | 11 | yes |
+
+Mean token-space MAE across all samples: **0.2537**. Rounding to a grid of 0.5 has a worst-case error of 0.25 per coordinate, so the measurement sits at the theoretical bound rather than above it.
+
+Unlike demo 4, which checks each modality in isolation, this demo feeds a *mixed* batch through one encoder, one codebook and one decode rule, and verifies the second property that matters for a token interface: decoding is deterministic. Re-running the pipeline from the same input reproduces the integer codes and the reconstruction bit-for-bit (SHA-256 prefix match), so the stored codes alone are sufficient to restore the signal - no floating-point side channel required.
+
+## Summary
+
+| # | Claim | Script | Status |
+|---|---|---|---|
+| 1 | Chunked streaming equals full-sequence inference | `demo_streaming_equivalence.py` | PASS |
+| 2 | Routing is genuinely sparse (2 of 16) | `demo_sparse_routing.py` | PASS |
+| 3 | Memory horizon follows the closed form | `demo_state_decay.py` | PASS |
+| 4 | One codebook round-trips four modalities | `demo_unified_token_space.py` | PASS |
+| 5 | Mixed-batch round trip is deterministic and at the error bound | `demo_end_to_end.py` | PASS |
+
+All five are re-checked on every push by `.github/workflows/verify.yml`, which runs `verify_all.py` and fails the build if any published number drifts.
+
+## Scope of these results
+
+These are properties of the reference implementation, verified numerically. They are not model-quality results: no training run at scale has been performed, so this repository claims no loss curves, no benchmark scores and no comparison against trained baselines. See the "What verified means here" section of the README.

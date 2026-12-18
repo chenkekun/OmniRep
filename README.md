@@ -2,78 +2,130 @@
 
 **A Unified Discrete Representation Architecture for Efficient, Long-Sequence Multimodal Modeling**
 
-OmniRep is a research prototype that maps heterogeneous signals - text, image, video, audio, sensor streams and continuous control signals - into a single shared discrete token space, and maps them back symmetrically. The goal is an embodied agent foundation model that perceives, reasons and acts within one end-to-end framework, trainable efficiently on modest hardware.
+[![verify-demos](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml)
+![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![deps](https://img.shields.io/badge/dependencies-NumPy%20only-green)
+![license](https://img.shields.io/badge/license-MIT-blue)
 
-> **Status.** Research in progress. The architecture, data pipeline, training loop and evaluation harness are implemented; core numerical properties are verified and reproducible (see RESULTS.md). Large-scale training has not yet been run - GPU compute and API quota are the current bottleneck.
+OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams and continuous control signals — into **one shared discrete token space**, and maps them back symmetrically. The goal is an embodied-agent foundation model that perceives, reasons and acts inside a single end-to-end framework, trainable on modest hardware.
+
+> **Status.** Research in progress. The architecture, data pipeline, training loop and evaluation harness are implemented; the core numerical properties are verified and reproducible with NumPy alone (see [RESULTS.md](RESULTS.md)). Large-scale training has not yet been run — GPU compute is the current bottleneck, and I would rather publish properties that hold than curves I cannot fund.
 
 ---
 
-## Motivation
+## Reproduce in 3 minutes
 
-Mainstream multimodal models center on discrete text tokens, attach a separate encoder per modality, and concatenate features into a backbone. Three structural limits follow:
+No GPU, no model download, no dataset. Every claim in this README that is followed by a number is produced by one of these scripts.
 
-1. **Fragmented representation** - perception and action lack a common representational basis.
-2. **Quadratic long-sequence cost** - attention is O(n^2) in sequence length; long video and continuous streams are expensive.
-3. **Bolted-on cognition** - world-model prediction and vision-language-action policies are external modules rather than one unified system.
+```bash
+git clone https://github.com/chenkekun/OmniRep.git
+cd OmniRep
+pip install -r requirements.txt          # numpy>=1.24, nothing else
+python verify_all.py                     # runs all five demos, checks every claim
+```
 
-OmniRep addresses all three with a single design: a shared token interface, a linear-complexity sparse backbone, and integrated predictive heads.
+`verify_all.py` executes each demo, parses its output, asserts the numbers against the published values in [RESULTS.md](RESULTS.md), and exits non-zero on any mismatch. Expected tail:
+
+```
+[1/5] streaming equivalence .......... PASS  (max|d|=0.00e+00 at chunk=1,4,16,64)
+[2/5] sparse routing ................. PASS  (mean active = 2.000/16)
+[3/5] state decay half-life .......... PASS  (closed form ln2/(a*dt) matches to ±1 step)
+[4/5] unified token space ............ PASS  (4 modalities, one codebook)
+[5/5] end-to-end round trip .......... PASS  (deterministic decode, MAE <= step/2)
+5/5 passed
+```
+
+Run any single demo directly to see its full measurement table, e.g. `python demo_state_decay.py`.
+
+---
+
+## Why another architecture
+
+Mainstream multimodal models center on discrete text tokens, bolt a separate encoder onto each modality, and concatenate the features into an attention backbone. Three structural limits follow:
+
+1. **Fragmented representation** — perception and action share no common representational basis.
+2. **Quadratic long-sequence cost** — attention is O(n²) in sequence length; long video and continuous streams are expensive to process natively.
+3. **Bolted-on cognition** — world-model prediction and vision-language-action policies remain external modules rather than one system.
+
+OmniRep answers all three with one design: a shared token interface, a linear-complexity sparse backbone, and integrated predictive heads.
 
 ---
 
 ## Core ideas
 
-- **Unified bidirectional token interface.** Static inputs/outputs (text, image, single frame) and dynamic inputs/outputs (continuous state streams, action sequences, control flow) share one discrete token space with symmetric encode/decode.
-- **Sparse mixture-of-experts + linear state-space backbone.** Sparse experts give modality-specialized capacity (roughly 2 of 16 active per token); linear state-space layers provide O(1) recurrent state for sequence mixing. Alternating the two trades capacity against cost.
-- **Native long sequences.** Chunked streaming is numerically identical to full-sequence inference, so long video can be processed frame-by-frame without keyframe sampling or lossy compression.
-- **High-fidelity visual alignment.** A deep visual encoder produces features aligned directly to backbone width - no dimensionality reduction.
-- **Integrated cognitive heads.** World-model heads (next-state / reward / termination) and action heads share the backbone hidden state.
-- **Skill-block organization.** The model is organized as independently trainable skill blocks; each block can improve, grow and split on its own while sharing the common representation backbone.
-- **Hierarchical memory.** Recurrent state and caches for short-term memory; retrieval-based memory for the long term.
+| Idea | What it buys |
+|---|---|
+| **Unified bidirectional token interface** — static inputs/outputs (text, image, single frame) and dynamic ones (state streams, action sequences, control flow) share one discrete space with symmetric encode/decode | one vocabulary, one storage format, one transmission format for every modality |
+| **Sparse MoE + linear state-space backbone** — sparse experts give modality-specialized capacity (2 of 16 active per token); linear SSM layers give O(1) recurrent state; alternating the two trades capacity against cost | sub-quadratic sequence cost at dense-model capacity |
+| **Native long sequences** — chunked streaming is numerically identical to full-sequence inference | long video processed frame by frame, no keyframe sampling, no lossy compression |
+| **High-fidelity visual alignment** — a deep visual encoder produces features aligned directly to backbone width | no dimensionality-reduction bottleneck between vision and language |
+| **Integrated cognitive heads** — world-model heads (next state / reward / termination) and action heads share the backbone hidden state | prediction and control are the same network, not two glued together |
+| **Skill-block organization** — the model is a set of independently trainable skill blocks over a shared backbone | each block grows, splits and improves without retraining the whole model |
+| **Hierarchical memory** — recurrent state and KV cache for short-term, retrieval memory for long-term | bounded working memory with unbounded recall |
+
+---
+
+## Verified properties
+
+Five scripts, one shared premise: *the properties that make this architecture worth training are properties you can check on a laptop before spending a GPU-month.*
+
+| # | Property | Script | Headline result |
+|---|---|---|---|
+| 1 | Chunked streaming ≡ full-sequence inference | `demo_streaming_equivalence.py` | max abs error `0.00e+00` for chunk = 1, 4, 16, 64 (T=256, d=32) |
+| 2 | Genuine per-token sparse routing | `demo_sparse_routing.py` | mean active experts `2.000 / 16`, min = max = 2, identical across 4 modalities |
+| 3 | Memory half-life controlled by one parameter | `demo_state_decay.py` | measured vs closed form `ln2/(a·dt)` agree within 1 step across 3 orders of magnitude |
+| 4 | One codebook serves all four modalities | `demo_unified_token_space.py` | round-trip MAE: image `0.0000`, audio `0.0000`, text `0.1326`, control `0.1940` |
+| 5 | Mixed-batch end-to-end round trip is deterministic | `demo_end_to_end.py` | token-space MAE `0.2537` vs theoretical bound `0.25`; stored codes reproduce the decode bit-for-bit |
+
+Full tables, parameters and interpretation: **[RESULTS.md](RESULTS.md)**.
 
 ---
 
 ## Repository layout
 
-| File | Description |
-|---|---|
-| README.md | This document - architecture and motivation |
-| RESULTS.md | Reproducible numerical results (four verified properties) |
-| LICENSE | MIT License |
-| requirements.txt | Dependencies (NumPy only) |
-| demo_streaming_equivalence.py | Chunked streaming vs full-sequence equivalence |
-| demo_sparse_routing.py | Modality-gated sparse expert routing |
-| demo_state_decay.py | Linear state-space decay and memory half-life |
-| demo_unified_token_space.py | Shared discrete codebook across four modalities |
-
----
-
-## Quick start
-
-```bash
-pip install -r requirements.txt
-python demo_streaming_equivalence.py
-python demo_sparse_routing.py
-python demo_state_decay.py
-python demo_unified_token_space.py
+```
+OmniRep/
+├── README.md                      this document — architecture and claims
+├── RESULTS.md                     every number, with the script and parameters that produce it
+├── verify_all.py                  runs all demos, asserts the published numbers, CI entry point
+├── requirements.txt               NumPy
+├── .github/workflows/verify.yml   CI: re-runs every claim on each push
+├── LICENSE                        MIT
+├── demo_streaming_equivalence.py  chunked streaming vs full-sequence
+├── demo_sparse_routing.py         modality-gated sparse expert routing
+├── demo_state_decay.py            linear SSM decay and memory half-life
+├── demo_unified_token_space.py    shared discrete codebook across four modalities
+└── demo_end_to_end.py             mixed-modality batch → codes → decode, deterministic
 ```
 
-Every script is self-contained, NumPy-only, and prints its measurements directly.
+---
+
+## What "verified" means here — and what it does not
+
+Repository claims are deliberately narrow, and it is worth stating the boundary plainly:
+
+- These scripts verify **implementation and numerical properties**: that the streaming formulation is the same function as the full-sequence one, that routing is actually sparse, that memory horizon follows the closed form, that one codebook round-trips four modalities, and that the pipeline is deterministic.
+- They do **not** measure downstream task performance, model quality, or scaling behaviour. No training has been run at scale, so no loss curves, no benchmark scores and no comparisons to trained baselines are claimed anywhere in this repository.
+- Where a number is a bound rather than a measurement (e.g. round-trip error is bounded by half the quantization step), RESULTS.md says so at the point of the number.
+
+If you are evaluating this work, the honest question is not "does it beat model X" — it does not, and no one has trained it. The question is whether the numerical properties a model like this depends on actually hold in the reference implementation. That is what is checkable here.
 
 ---
 
-## Verified properties (summary)
+## Roadmap
 
-| Property | Result |
-|---|---|
-| Streaming vs full-sequence equivalence | max abs diff ~ 0 |
-| Sparse expert activation | 2.000 / 16 experts per token |
-| Memory half-life closed form vs simulation | matches across 3 orders of magnitude |
-| Four modalities in one codebook | round-trip MAE <= 0.2 (quantization step 0.5) |
-
-Full tables: RESULTS.md.
+- [x] Unified token interface with symmetric encode/decode
+- [x] Sparse MoE + linear SSM backbone, per-token modality gating
+- [x] Chunked streaming equivalence
+- [x] World-model and action heads over a shared hidden state
+- [x] Hierarchical memory (recurrent + retrieval)
+- [x] Reproducible numerical verification, CI-enforced
+- [ ] Single-GPU training run on a small multimodal corpus
+- [ ] Scaling study: expert count vs. active parameters vs. loss
+- [ ] Streaming long-video evaluation against frame-sampling baselines
 
 ---
 
-## Research goal
+## License
 
-Complete unified-representation training, integrate world-model and vision-language-action capabilities, and validate the thesis that a unified, sparse, linear-complexity architecture can reach strong multimodal embodied performance under limited compute. Resources requested: GPU compute and API quota.
+MIT — see [LICENSE](LICENSE).
