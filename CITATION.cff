@@ -6,7 +6,7 @@ authors:
   - family-names: Chen
     given-names: Kekun
 repository-code: "https://github.com/chenkekun/OmniRep"
-license: MIT
+license-url: https://github.com/chenkekun/OmniRep/blob/main/LICENSE
 version: 0.4.0
 date-released: 2026-12-08
 abstract: "Unified discrete representation architecture for efficient long-sequence multimodal modeling."
