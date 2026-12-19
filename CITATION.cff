@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+title: "OmniRep"
+type: software
+authors:
+  - family-names: Chen
+    given-names: Kekun
+repository-code: "https://github.com/chenkekun/OmniRep"
+license: MIT
+version: 0.4.0
+date-released: 2026-12-08
+abstract: "Unified discrete representation architecture for efficient long-sequence multimodal modeling."
+keywords:
+  - multimodal
+  - discrete-representation
+  - moe
+  - state-space-model
+  - tokenization
