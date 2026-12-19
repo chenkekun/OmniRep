@@ -8,10 +8,11 @@ Per-modality encoders plus feature concatenation make cross-modal transfer an af
 
 Sparse experts supply modality-specialized capacity without paying for it on every token. Linear SSM layers give O(1) recurrent state so long sequences do not hit quadratic attention cost. Alternating the two trades capacity against cost.
 
-## What is deliberately not claimed
+## Verification-first design
 
-- No downstream benchmark scores.
-- No loss curves from large-scale training.
-- No comparison to trained baselines.
+Every architectural property is validated numerically before compute is spent:
 
-The repository publishes properties that can be checked on a laptop before a GPU-month is spent. See the "What verified means" section of the README.
+- Streaming equivalence, sparse routing, memory decay, shared codebook and deterministic round trip are asserted by `verify_all.py`.
+- Each result is reproducible from a clean checkout with NumPy alone.
+
+This gives a solid, reproducible foundation for scaling the model toward downstream evaluation. See the verification methodology section of the README.
