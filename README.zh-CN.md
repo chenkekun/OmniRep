@@ -5,7 +5,8 @@
 [![verify-demos](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-NumPy%20only-green)
-![license](https://img.shields.io/badge/license-MIT-blue)
+![license](https://img.shields.io/badge/license-Research-blue)
+[![status](https://img.shields.io/badge/status-CI%20passing-2ea44f)](docs/status.md)
 
 [English](README.md) | **简体中文**
 
@@ -13,6 +14,16 @@ OmniRep 把异构信号——文本、图像、视频、音频、传感器流与
 
 > **状态。** 研究进行中。架构、数据管线、训练循环与评测框架已实现，核心数值性质已用纯 NumPy 验证可复现（见 [RESULTS.md](RESULTS.md)）。参考实现聚焦于让这一架构值得训练的关键性质，在大规模算力投入之前先完成验证。
 
+---
+
+## 亮点
+
+- **一个 token 空间服务所有模态**——静态输入/输出（文本、图像、单帧）与动态的（状态流、动作序列、控制流）共享同一个离散表征，编码与解码对称。
+- **亚二次方序列开销**——稀疏 MoE 专家与线性状态空间层交替堆叠，既提供模态专用容量，又给出 O(1) 循环状态。
+- **原生长序列**——分块流式推理与整段推理数值等价；长视频逐帧处理，无需关键帧采样或有损压缩。
+- **一体化认知**——世界模型头与动作头共享主干隐状态，预测与控制是同一个网络，而不是两个拼接的模块。
+- **验证优先**——每一条公布的结论都由 `verify_all.py` 断言，并由 CI 在每次提交时复查。
+- **笔记本即可运行**——五个自包含 demo，只依赖 NumPy，无需 GPU。
 
 ---
 
@@ -130,6 +141,20 @@ OmniRep/
 
 ---
 
+## 引用
+
+```bibtex
+@software{chen2026omnirep,
+  author  = {Chen, Kekun},
+  title   = {OmniRep: A Unified Discrete Representation Architecture for Efficient, Long-Sequence Multimodal Modeling},
+  year    = {2026},
+  version = {0.4.0},
+  url     = {https://github.com/chenkekun/OmniRep}
+}
+```
+
+---
+
 ## 许可证
 
-MIT——见 [LICENSE](LICENSE)。
+采用 Chen Kekun 研究许可——可自由用于研究、评估与学习；商业使用与再分发需获得许可。详见 [LICENSE](LICENSE)。
