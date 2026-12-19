@@ -13,6 +13,8 @@ OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams
 
 > **Status.** Research in progress. The architecture, data pipeline, training loop and evaluation harness are implemented; the core numerical properties are verified and reproducible with NumPy alone (see [RESULTS.md](RESULTS.md)). Large-scale training has not yet been run — GPU compute is the current bottleneck, and I would rather publish properties that hold than curves I cannot fund.
 
+[![last commit](https://img.shields.io/github/last-commit/chenkekun/OmniRep?style=flat-square)](https://github.com/chenkekun/OmniRep/commits/main)
+
 ---
 
 ## Reproduce in 3 minutes
