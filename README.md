@@ -3,7 +3,7 @@
 **A Unified Discrete Representation Architecture for Efficient, Long-Sequence Multimodal Modeling**
 
 [![verify-demos](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml)
-![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-NumPy%20only-green)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
