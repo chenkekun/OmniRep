@@ -107,7 +107,7 @@ OmniRep/
 ├── verify_all.py                  runs all demos, asserts the published numbers, CI entry point
 ├── requirements.txt               NumPy
 ├── .github/workflows/verify.yml   CI: re-runs every claim on each push
-├── LICENSE                        MIT
+├── LICENSE                        Research License
 ├── demo_streaming_equivalence.py  chunked streaming vs full-sequence
 ├── demo_sparse_routing.py         modality-gated sparse expert routing
 ├── demo_state_decay.py            linear SSM decay and memory half-life
