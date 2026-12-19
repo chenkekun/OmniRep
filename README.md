@@ -16,6 +16,8 @@ OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams
 
 [![last commit](https://img.shields.io/github/last-commit/chenkekun/OmniRep?style=flat-square)](https://github.com/chenkekun/OmniRep/commits/main)
 
+> **Research preview.** This repository documents ideas and reference mechanisms for study and review. It is not a drop-in library: integration code, datasets, trained weights and deployment tooling are out of scope. See [NOTICE.md](NOTICE.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
 ---
 
 ## Reproduce in 3 minutes
