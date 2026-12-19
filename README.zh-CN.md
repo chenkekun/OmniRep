@@ -105,7 +105,7 @@ OmniRep/
 ├── verify_all.py                  运行全部 demo，断言公布的数字，CI 入口
 ├── requirements.txt               NumPy
 ├── .github/workflows/verify.yml   CI：每次提交重跑全部结论
-├── LICENSE                        MIT
+├── LICENSE                        Research License
 ├── demo_streaming_equivalence.py  分块流式 vs 整段推理
 ├── demo_sparse_routing.py         模态门控的稀疏专家路由
 ├── demo_state_decay.py            线性 SSM 衰减与记忆半衰期
