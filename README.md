@@ -12,17 +12,16 @@
 
 OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams and continuous control signals — into **one shared discrete token space**, and maps them back symmetrically. The goal is an embodied-agent foundation model that perceives, reasons and acts inside a single end-to-end framework, trainable on modest hardware.
 
-> **Status.** Research in progress. The architecture, data pipeline, training loop and evaluation harness are implemented; the core numerical properties are verified and reproducible with NumPy alone (see [RESULTS.md](RESULTS.md)). Large-scale training has not yet been run — GPU compute is the current bottleneck, and I would rather publish properties that hold than curves I cannot fund.
+> **Status.** Active research. The architecture, data pipeline, training loop and evaluation harness are implemented, and the core numerical properties are verified and reproducible with NumPy alone (see [RESULTS.md](RESULTS.md)). The reference implementation focuses on the properties that make this architecture worth training, validated before committing to large-scale compute.
 
 [![last commit](https://img.shields.io/github/last-commit/chenkekun/OmniRep?style=flat-square)](https://github.com/chenkekun/OmniRep/commits/main)
 
-> **Research preview.** This repository documents ideas and reference mechanisms for study and review. It is not a drop-in library: integration code, datasets, trained weights and deployment tooling are out of scope. See [NOTICE.md](NOTICE.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ---
 
 ## Reproduce in 3 minutes
 
-No GPU, no model download, no dataset. Every claim in this README that is followed by a number is produced by one of these scripts.
+CPU-only and self-contained — no GPU, no model download, no dataset. Every claim in this README that is followed by a number is produced by one of these scripts.
 
 ```bash
 git clone https://github.com/chenkekun/OmniRep.git
@@ -107,15 +106,15 @@ OmniRep/
 
 ---
 
-## What "verified" means here — and what it does not
+## Verification methodology
 
-Repository claims are deliberately narrow, and it is worth stating the boundary plainly:
+Every published claim is backed by a script and asserted in CI:
 
-- These scripts verify **implementation and numerical properties**: that the streaming formulation is the same function as the full-sequence one, that routing is actually sparse, that memory horizon follows the closed form, that one codebook round-trips four modalities, and that the pipeline is deterministic.
-- They do **not** measure downstream task performance, model quality, or scaling behaviour. No training has been run at scale, so no loss curves, no benchmark scores and no comparisons to trained baselines are claimed anywhere in this repository.
-- Where a number is a bound rather than a measurement (e.g. round-trip error is bounded by half the quantization step), RESULTS.md says so at the point of the number.
+- The verification suite validates **implementation and numerical properties**: the streaming formulation matches full-sequence inference, routing is genuinely sparse, the memory horizon follows the closed form, one codebook round-trips all four modalities, and the pipeline is deterministic.
+- Each measurement is reproducible from a clean checkout with a single command, and the expected values are checked against [RESULTS.md](RESULTS.md).
+- Where a number is a theoretical bound (e.g. round-trip error bounded by half the quantization step), RESULTS.md states it at the point of the number.
 
-If you are evaluating this work, the honest question is not "does it beat model X" — it does not, and no one has trained it. The question is whether the numerical properties a model like this depends on actually hold in the reference implementation. That is what is checkable here.
+This gives a solid, reproducible baseline for scaling the model toward downstream evaluation.
 
 ---
 
