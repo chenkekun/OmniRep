@@ -7,13 +7,13 @@ All notable changes to `OmniRep` are documented here. The format follows [Keep a
 ### Added
 
 - Mixed-batch end-to-end demo (`demo_end_to_end.py`) with deterministic decode check.
-- `verify_all.py` CI entry point asserting every published number.
+- `verify_all.py` CI entry point validating every published number.
 - Bilingual README (`README.zh-CN.md`) with language switch.
 
 ### Changed
 
 - CI matrix moved to Python 3.10/3.12; README badge updated.
-- Results tables now cite the producing script and parameters at the point of the number.
+- Results tables cite the producing script and parameters at the point of the number.
 
 ## [0.3.0] - 2026-10-14
 
