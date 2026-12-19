@@ -5,7 +5,7 @@
 [![verify-demos](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/OmniRep/actions/workflows/verify.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-NumPy%20only-green)
-![license](https://img.shields.io/badge/license-MIT-blue)
+![license](https://img.shields.io/badge/license-Research-blue)
 [![status](https://img.shields.io/badge/status-CI%20passing-2ea44f)](docs/status.md)
 
 **English** | [简体中文](README.zh-CN.md)
@@ -16,6 +16,16 @@ OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams
 
 [![last commit](https://img.shields.io/github/last-commit/chenkekun/OmniRep?style=flat-square)](https://github.com/chenkekun/OmniRep/commits/main)
 
+---
+
+## Highlights
+
+- **One token space for every modality** — static inputs/outputs (text, image, single frame) and dynamic ones (state streams, action sequences, control flow) share a single discrete representation with symmetric encode/decode.
+- **Sub-quadratic sequence cost** — sparse MoE experts alternate with linear state-space layers, giving modality-specialized capacity and O(1) recurrent state.
+- **Native streaming** — chunked streaming is numerically identical to full-sequence inference; long video runs frame by frame without keyframe sampling or lossy compression.
+- **Integrated cognition** — world-model heads and action heads share the backbone hidden state, so prediction and control are one network rather than separate modules.
+- **Verification-first** — every published property is asserted by `verify_all.py` and re-checked by CI on every push.
+- **Runs on a laptop** — five self-contained demos, NumPy only, no GPU required.
 
 ---
 
@@ -92,6 +102,7 @@ Full tables, parameters and interpretation: **[RESULTS.md](RESULTS.md)**.
 ```
 OmniRep/
 ├── README.md                      this document — architecture and claims
+├── README.zh-CN.md                Chinese translation
 ├── RESULTS.md                     every number, with the script and parameters that produce it
 ├── verify_all.py                  runs all demos, asserts the published numbers, CI entry point
 ├── requirements.txt               NumPy
@@ -132,6 +143,20 @@ This gives a solid, reproducible baseline for scaling the model toward downstrea
 
 ---
 
+## Citation
+
+```bibtex
+@software{chen2026omnirep,
+  author  = {Chen, Kekun},
+  title   = {OmniRep: A Unified Discrete Representation Architecture for Efficient, Long-Sequence Multimodal Modeling},
+  year    = {2026},
+  version = {0.4.0},
+  url     = {https://github.com/chenkekun/OmniRep}
+}
+```
+
+---
+
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Released under the Chen Kekun Research License — free for research, evaluation and learning; commercial use and redistribution require permission. See [LICENSE](LICENSE).
