@@ -7,6 +7,8 @@
 ![deps](https://img.shields.io/badge/dependencies-NumPy%20only-green)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
+**English** | [简体中文](README.zh-CN.md)
+
 OmniRep maps heterogeneous signals — text, image, video, audio, sensor streams and continuous control signals — into **one shared discrete token space**, and maps them back symmetrically. The goal is an embodied-agent foundation model that perceives, reasons and acts inside a single end-to-end framework, trainable on modest hardware.
 
 > **Status.** Research in progress. The architecture, data pipeline, training loop and evaluation harness are implemented; the core numerical properties are verified and reproducible with NumPy alone (see [RESULTS.md](RESULTS.md)). Large-scale training has not yet been run — GPU compute is the current bottleneck, and I would rather publish properties that hold than curves I cannot fund.
